@@ -116,6 +116,11 @@ const Map<String, Map<String, String>> _s = {
     'empty_posts': 'Aucune publication pour ces filtres.',
     'likes': 'J\'aime',
     'example': 'Exemple',
+    'block': 'Bloquer',
+    'block_confirm': 'Bloquer cet utilisateur ? Vous ne verrez plus ses publications, ses annonces ni ses messages.',
+    'blocked': 'Utilisateur bloqué.',
+    'contact_team': 'Contacter l\'équipe Mahara',
+    'privacy': 'Politique de confidentialité',
   },
   'ar': {
     'app': 'مهارة',
@@ -231,6 +236,11 @@ const Map<String, Map<String, String>> _s = {
     'empty_posts': 'لا توجد منشورات بهذه المعايير.',
     'likes': 'إعجاب',
     'example': 'مثال',
+    'block': 'حظر',
+    'block_confirm': 'حظر هذا المستعمل؟ لن ترى منشوراته وإعلاناته ورسائله بعد الآن.',
+    'blocked': 'تم حظر المستعمل.',
+    'contact_team': 'التواصل مع فريق مهارة',
+    'privacy': 'سياسة الخصوصية',
   },
 };
 
@@ -246,7 +256,7 @@ const String kTermsFr = '''Mahara met en relation des travailleurs et des employ
 1. Les comptes sont réservés aux personnes de 18 ans ou plus.
 2. Les annonces doivent respecter la loi : aucune offre ne peut écarter un candidat en raison de son sexe, de son origine, de sa religion, de son handicap ou de sa situation familiale (Code du travail, art. 9).
 3. Il est interdit de demander de l'argent à un candidat pour postuler ou obtenir un emploi.
-4. Les contenus offensants, trompeurs ou illégaux sont retirés ; tout utilisateur peut les signaler.
+4. Tolérance zéro pour les contenus offensants, trompeurs ou illégaux et pour les comportements abusifs : tout utilisateur peut les signaler ou bloquer leur auteur ; l'équipe traite les signalements sous 24 heures, retire le contenu et exclut son auteur.
 5. Vos données (profil, vidéos, messages) servent uniquement à la mise en relation. Vous pouvez les modifier ou les supprimer à tout moment depuis votre profil (loi 09-08).
 6. Votre numéro et votre email ne sont visibles qu'après votre accord et celui de l'autre partie.''';
 
@@ -255,6 +265,6 @@ const String kTermsAr = '''تربط مهارة بين العمال والمشغ�
 1. الحسابات مخصصة للأشخاص البالغين 18 سنة فما فوق.
 2. يجب أن تحترم الإعلانات القانون: لا يجوز لأي عرض أن يقصي مترشحا بسبب جنسه أو أصله أو دينه أو إعاقته أو وضعيته العائلية (مدونة الشغل، المادة 9).
 3. يمنع طلب المال من مترشح مقابل الترشح أو الحصول على عمل.
-4. يتم حذف المحتويات المسيئة أو المضللة أو غير القانونية، ويمكن لأي مستعمل الإبلاغ عنها.
+4. لا تسامح مع المحتويات المسيئة أو المضللة أو غير القانونية ولا مع السلوكات المسيئة: يمكن لأي مستعمل الإبلاغ عنها أو حظر صاحبها، ويعالج الفريق البلاغات داخل 24 ساعة بحذف المحتوى وإقصاء صاحبه.
 5. تستعمل بياناتك (الحساب، الفيديوهات، الرسائل) فقط للربط بين الطرفين. يمكنك تعديلها أو حذفها في أي وقت من حسابك (القانون 09-08).
 6. لا يظهر رقمك وبريدك إلا بعد موافقتك وموافقة الطرف الآخر.''';

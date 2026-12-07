@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../catalog.dart';
+import '../config.dart';
 import '../l10n.dart';
 import '../state.dart';
 import '../widgets/common.dart';
@@ -126,6 +128,19 @@ class ProfileScreen extends StatelessWidget {
         ),
         ListTile(
           contentPadding: EdgeInsets.zero,
+          leading: const Icon(Icons.privacy_tip_outlined),
+          title: Text(tr(context, 'privacy')),
+          onTap: () => launchUrl(Uri.parse(AppConfig.privacyUrl), mode: LaunchMode.externalApplication),
+        ),
+        ListTile(
+          contentPadding: EdgeInsets.zero,
+          leading: const Icon(Icons.support_agent),
+          title: Text(tr(context, 'contact_team')),
+          subtitle: const Text(AppConfig.supportEmail),
+          onTap: () => launchUrl(Uri(scheme: 'mailto', path: AppConfig.supportEmail)),
+        ),
+        ListTile(
+          contentPadding: EdgeInsets.zero,
           leading: const Icon(Icons.delete_forever, color: Colors.red),
           title: Text(tr(context, 'delete_account'), style: const TextStyle(color: Colors.red)),
           onTap: () async {
@@ -145,7 +160,7 @@ class ProfileScreen extends StatelessWidget {
         const SizedBox(height: 12),
         Text(tr(context, 'demo'), style: Theme.of(context).textTheme.bodySmall, textAlign: TextAlign.center),
         const SizedBox(height: 4),
-        const Text('Mahara 0.1.0', textAlign: TextAlign.center, style: TextStyle(color: Colors.grey, fontSize: 11)),
+        const Text('Mahara ${AppConfig.version}', textAlign: TextAlign.center, style: TextStyle(color: Colors.grey, fontSize: 11)),
       ]),
     );
   }

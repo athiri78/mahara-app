@@ -1,0 +1,39 @@
+# Compilation et envoi sur l'App Store (TestFlight) avec Codemagic (codemagic.io).
+# Prérequis : compte Apple Developer, application créée dans App Store Connect
+# avec l'identifiant ma.mahara.mahara, et clé API App Store Connect ajoutée dans
+# Codemagic (Teams > Integrations > App Store Connect) sous le nom « Mahara ASC ».
+workflows:
+  ios-appstore:
+    name: Mahara iOS – App Store
+    max_build_duration: 60
+    instance_type: mac_mini_m2
+    integrations:
+      app_store_connect: Mahara ASC
+    environment:
+      flutter: stable
+      xcode: latest
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: ma.mahara.mahara
+    scripts:
+      - name: Générer les dossiers iOS et Android
+        script: |
+          flutter create --platforms=android,ios --org ma.mahara --project-name mahara .
+          python3 tool/patch_platforms.py
+      - name: Dépendances et icône
+        script: |
+          flutter pub get
+          dart run flutter_launcher_icons
+      - name: Profils de signature
+        script: xcode-project use-profiles
+      - name: Compiler l'IPA
+        script: |
+          flutter build ipa --release \
+            --build-number=$(($(app-store-connect get-latest-testflight-build-number "$APP_STORE_APPLE_ID" 2>/dev/null || echo 0) + 1)) \
+            --export-options-plist=/Users/builder/export_options.plist
+    artifacts:
+      - build/ios/ipa/*.ipa
+    publishing:
+      app_store_connect:
+        auth: integration
+        submit_to_testflight: true

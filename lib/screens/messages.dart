@@ -5,6 +5,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../l10n.dart';
 import '../models.dart';
 import '../state.dart';
+import '../widgets/common.dart';
 
 class MessagesScreen extends StatelessWidget {
   const MessagesScreen({super.key});
@@ -60,7 +61,17 @@ class _ChatScreenState extends State<ChatScreen> {
     if (matches.isEmpty) return const Scaffold(body: SizedBox.shrink());
     final Conversation c = matches.first;
     return Scaffold(
-      appBar: AppBar(title: Text(c.otherName)),
+      appBar: AppBar(title: Text(c.otherName), actions: [
+        IconButton(
+          tooltip: tr(context, 'block'),
+          icon: const Icon(Icons.block),
+          onPressed: () async {
+            final nav = Navigator.of(context);
+            await blockDialog(context, c.otherId);
+            if (!context.read<AppState>().conversations.any((x) => x.id == c.id)) nav.pop();
+          },
+        ),
+      ]),
       body: Column(children: [
         Container(
           width: double.infinity,

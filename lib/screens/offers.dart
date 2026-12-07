@@ -179,6 +179,15 @@ class OfferDetailScreen extends StatelessWidget {
               if (context.mounted) Navigator.pop(context);
             },
           ),
+        if (!mine)
+          IconButton(
+            tooltip: tr(context, 'block'),
+            icon: const Icon(Icons.block),
+            onPressed: () async {
+              await blockDialog(context, offer.ownerId);
+              if (context.mounted) Navigator.pop(context);
+            },
+          ),
       ]),
       body: ListView(children: [
         if (offer.mediaType.isNotEmpty)

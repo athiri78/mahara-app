@@ -22,6 +22,7 @@ class AppState extends ChangeNotifier {
   List<JobApplication> applications = [];
   List<Conversation> conversations = [];
   Set<String> hidden = {};
+  Set<String> blocked = {};
   String docsDir = '';
   bool loaded = false;
 
@@ -44,6 +45,7 @@ class AppState extends ChangeNotifier {
         applications = _list(j['applications'], JobApplication.fromJson);
         conversations = _list(j['conversations'], Conversation.fromJson);
         hidden = Set<String>.from(j['hidden'] as List? ?? const []);
+        blocked = Set<String>.from(j['blocked'] as List? ?? const []);
       } catch (_) {
         _seed();
       }
@@ -63,6 +65,7 @@ class AppState extends ChangeNotifier {
     applications = [];
     conversations = [];
     hidden = {};
+    blocked = {};
   }
 
   Future<void> _save() async {
@@ -77,6 +80,7 @@ class AppState extends ChangeNotifier {
           'applications': applications.map((a) => a.toJson()).toList(),
           'conversations': conversations.map((c) => c.toJson()).toList(),
           'hidden': hidden.toList(),
+          'blocked': blocked.toList(),
         }));
   }
 
@@ -129,7 +133,7 @@ class AppState extends ChangeNotifier {
 
   // ------------------------------------------------------------ publications
   List<Post> visiblePosts({String? sector, String? region}) => posts
-      .where((p) => !hidden.contains(p.id))
+      .where((p) => !hidden.contains(p.id) && !blocked.contains(p.authorId))
       .where((p) => sector == null || p.sector == sector)
       .where((p) => region == null || p.region == region)
       .toList()
@@ -146,6 +150,13 @@ class AppState extends ChangeNotifier {
     _changed();
   }
 
+  /// Bloque un utilisateur : ses publications, annonces et conversations disparaissent.
+  void block(String userId) {
+    blocked.add(userId);
+    conversations.removeWhere((c) => c.otherId == userId);
+    _changed();
+  }
+
   void hide(String id) {
     hidden.add(id);
     _changed();
@@ -155,7 +166,7 @@ class AppState extends ChangeNotifier {
   List<Offer> visibleOffers({required bool jobs, String? sector, String? region, String? contract, String query = ''}) {
     final q = query.trim().toLowerCase();
     return offers
-        .where((o) => o.isJob == jobs && !hidden.contains(o.id))
+        .where((o) => o.isJob == jobs && !hidden.contains(o.id) && !blocked.contains(o.ownerId))
         .where((o) => sector == null || o.sector == sector)
         .where((o) => region == null || o.region == region)
         .where((o) => contract == null || o.contract == contract)

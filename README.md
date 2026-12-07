@@ -6,12 +6,13 @@
 
 Ouvrez l'onglet **Releases** du dépôt, puis téléchargez `Mahara.apk` sur un téléphone Android et ouvrez-le pour l'installer. Chaque envoi sur la branche `main` compile une nouvelle version (onglet **Actions**).
 
-## Fonctionnalités de la version 0.1
+## Fonctionnalités de la version 1.0
 
 - Fil vidéo vertical plein écran, filtré par secteur et par région ; « j'aime », contact, signalement.
 - Publication d'une vidéo (90 s maximum) ou d'une photo, d'une offre d'emploi ou d'une annonce de disponibilité.
 - Annonces avec recherche et filtres : secteur, région, type de contrat. **Aucun filtre par sexe** : le choix se fait sur les compétences (Code du travail, art. 9) ; les annonces qui écartent un sexe sont refusées.
 - Candidature en un geste et suivi de son statut.
+- Signalement des contenus et blocage des utilisateurs.
 - Messagerie ; numéro et email masqués jusqu'à l'accord des deux parties, puis appel ou email.
 - Carte des tensions : postes proposés et travailleurs disponibles par région.
 - Interface en français et en arabe (affichage de droite à gauche).
@@ -34,3 +35,7 @@ python3 tool/patch_platforms.py
 flutter pub get
 flutter run
 ```
+
+## Publication
+
+Voir [PUBLICATION.md](PUBLICATION.md) et les fiches dans `store/`.

@@ -35,3 +35,48 @@ if plist.exists():
         p = p.replace("<dict>", "<dict>\n\t<key>LSApplicationQueriesSchemes</key>\n\t<array><string>tel</string><string>mailto</string></array>", 1)
     plist.write_text(p)
 print("plates-formes complétées")
+
+# ---------------------------------------------------------------- signature Android (clé d'envoi Google Play)
+# La clé est fournie par variables d'environnement (secrets GitHub) ; sans elles, signature de débogage.
+kts = pathlib.Path("android/app/build.gradle.kts")
+groovy = pathlib.Path("android/app/build.gradle")
+if kts.exists():
+    g = kts.read_text()
+    if "MAHARA_KEYSTORE" not in g:
+        block = '''    signingConfigs {
+        create("release") {
+            val ks = System.getenv("MAHARA_KEYSTORE")
+            if (ks != null) {
+                storeFile = file(ks)
+                storePassword = System.getenv("MAHARA_KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("MAHARA_KEY_ALIAS")
+                keyPassword = System.getenv("MAHARA_KEY_PASSWORD")
+            }
+        }
+    }
+
+    buildTypes {'''
+        g = g.replace("    buildTypes {", block, 1)
+        g = g.replace('signingConfig = signingConfigs.getByName("debug")',
+                      'signingConfig = if (System.getenv("MAHARA_KEYSTORE") != null) signingConfigs.getByName("release") else signingConfigs.getByName("debug")', 1)
+        kts.write_text(g)
+elif groovy.exists():
+    g = groovy.read_text()
+    if "MAHARA_KEYSTORE" not in g:
+        block = '''    signingConfigs {
+        release {
+            if (System.getenv("MAHARA_KEYSTORE") != null) {
+                storeFile file(System.getenv("MAHARA_KEYSTORE"))
+                storePassword System.getenv("MAHARA_KEYSTORE_PASSWORD")
+                keyAlias System.getenv("MAHARA_KEY_ALIAS")
+                keyPassword System.getenv("MAHARA_KEY_PASSWORD")
+            }
+        }
+    }
+
+    buildTypes {'''
+        g = g.replace("    buildTypes {", block, 1)
+        g = g.replace("signingConfig = signingConfigs.debug", 'signingConfig = System.getenv("MAHARA_KEYSTORE") != null ? signingConfigs.release : signingConfigs.debug', 1)
+        g = g.replace("signingConfig signingConfigs.debug", 'signingConfig System.getenv("MAHARA_KEYSTORE") != null ? signingConfigs.release : signingConfigs.debug', 1)
+        groovy.write_text(g)
+print("signature configurée")

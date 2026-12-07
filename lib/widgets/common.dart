@@ -207,3 +207,19 @@ void showTerms(BuildContext context) {
 }
 
 String contractLabel(BuildContext context, String c) => tr(context, c);
+
+Future<void> blockDialog(BuildContext context, String userId) async {
+  final ok = await showDialog<bool>(
+    context: context,
+    builder: (ctx) => AlertDialog(
+      content: Text(tr(ctx, 'block_confirm')),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(tr(ctx, 'cancel'))),
+        FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(tr(ctx, 'block'))),
+      ],
+    ),
+  );
+  if (ok != true || !context.mounted) return;
+  context.read<AppState>().block(userId);
+  ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr(context, 'blocked'))));
+}

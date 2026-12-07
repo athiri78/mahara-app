@@ -139,6 +139,7 @@ class _PostPage extends StatelessWidget {
               Navigator.push(context, MaterialPageRoute<void>(builder: (_) => ChatScreen(conversationId: c.id)));
             }),
           if (!mine) _action(Icons.flag_outlined, tr(context, 'report'), Colors.white, () => reportDialog(context, post.id)),
+          if (!mine) _action(Icons.block, tr(context, 'block'), Colors.white, () => blockDialog(context, post.authorId)),
         ]),
       ),
     ]);

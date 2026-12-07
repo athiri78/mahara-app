@@ -45,29 +45,56 @@ jobs:
       - name: Tests
         run: flutter test
 
-      - name: Compiler l'APK
-        run: flutter build apk --release
+      - name: Clé de signature Google Play (si les secrets existent)
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/upload.jks"
+            echo "MAHARA_KEYSTORE=$RUNNER_TEMP/upload.jks" >> "$GITHUB_ENV"
+            echo "MAHARA_KEYSTORE_PASSWORD=$KEYSTORE_PASSWORD" >> "$GITHUB_ENV"
+            echo "MAHARA_KEY_ALIAS=$KEY_ALIAS" >> "$GITHUB_ENV"
+            echo "MAHARA_KEY_PASSWORD=$KEY_PASSWORD" >> "$GITHUB_ENV"
+            echo "Signature avec la clé d'envoi Google Play."
+          else
+            echo "::warning::Secrets de signature absents : APK et AAB signés avec la clé de débogage (AAB refusé par Google Play)."
+          fi
 
-      - name: Renommer l'APK
-        run: cp build/app/outputs/flutter-apk/app-release.apk Mahara.apk
+      - name: Compiler l'APK et l'AAB (Google Play)
+        run: |
+          flutter build apk --release --build-number=${{ github.run_number }}
+          flutter build appbundle --release --build-number=${{ github.run_number }}
+
+      - name: Renommer les fichiers
+        run: |
+          cp build/app/outputs/flutter-apk/app-release.apk Mahara.apk
+          cp build/app/outputs/bundle/release/app-release.aab Mahara-GooglePlay.aab
 
       - name: Publier l'APK (onglet Actions)
         uses: actions/upload-artifact@v4
         with:
-          name: Mahara-apk
-          path: Mahara.apk
+          name: Mahara-android
+          path: |
+            Mahara.apk
+            Mahara-GooglePlay.aab
 
       - name: Créer une release téléchargeable
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v0.1.${{ github.run_number }}
-          name: Mahara 0.1.${{ github.run_number }}
+          tag_name: v1.0.${{ github.run_number }}
+          name: Mahara 1.0.${{ github.run_number }}
           body: |
             APK Android de Mahara (mode démonstration).
             Téléchargez **Mahara.apk** sur votre téléphone Android et ouvrez-le pour l'installer
             (autorisez l'installation depuis cette source si le téléphone le demande).
-          files: Mahara.apk
+            **Mahara-GooglePlay.aab** : fichier à envoyer dans la Google Play Console.
+          files: |
+            Mahara.apk
+            Mahara-GooglePlay.aab
 
   ios:
     name: Vérification iOS
