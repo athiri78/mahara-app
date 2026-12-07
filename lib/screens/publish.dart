@@ -1,5 +1,7 @@
 import 'dart:io';
 
+import 'package:flutter/foundation.dart' show kIsWeb;
+
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
@@ -258,7 +260,11 @@ class _PreviewMedia extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (type == 'image') return Image.file(File(path), fit: BoxFit.cover, width: double.infinity);
+    if (type == 'image') {
+      return kIsWeb
+          ? Image.network(path, fit: BoxFit.cover, width: double.infinity)
+          : Image.file(File(path), fit: BoxFit.cover, width: double.infinity);
+    }
     return Container(
       color: Colors.black,
       child: const Center(child: Icon(Icons.play_circle_fill, color: Colors.white, size: 72)),

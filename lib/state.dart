@@ -2,6 +2,8 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/foundation.dart' show kIsWeb;
+
 import 'package:flutter/foundation.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -91,10 +93,16 @@ class AppState extends ChangeNotifier {
 
   String newId(String prefix) => '$prefix${DateTime.now().microsecondsSinceEpoch}';
 
-  String mediaPath(String file) => file.isEmpty || docsDir.isEmpty ? '' : '$docsDir/$file';
+  /// Sur le web, le média est une adresse blob: valable pendant la session du navigateur.
+  String mediaPath(String file) {
+    if (file.isEmpty) return '';
+    if (kIsWeb) return file;
+    return docsDir.isEmpty ? '' : '$docsDir/$file';
+  }
 
   /// Copie un fichier choisi dans le dossier de l'application et renvoie son nom.
   Future<String> storeMedia(String sourcePath) async {
+    if (kIsWeb) return sourcePath;
     if (docsDir.isEmpty) return '';
     final ext = sourcePath.contains('.') ? sourcePath.substring(sourcePath.lastIndexOf('.')) : '';
     final name = '${newId('m')}$ext';
@@ -116,7 +124,7 @@ class AppState extends ChangeNotifier {
   Future<void> deleteAccount() async {
     for (final p in posts.where((p) => p.authorId == me?.id)) {
       final path = mediaPath(p.mediaFile);
-      if (path.isNotEmpty) {
+      if (path.isNotEmpty && !kIsWeb) {
         try {
           await File(path).delete();
         } catch (_) {}

@@ -2,7 +2,7 @@
 
 ## 0. Avant tout
 1. Remplacez l'email de contact dans `lib/config.dart` (`supportEmail`).
-2. Activez la page de confidentialité : dépôt GitHub › **Settings › Pages** › Source « Deploy from a branch », branche `main`, dossier `/docs` › **Save**. Elle sera en ligne à `https://athiri78.github.io/mahara-app/privacy.html`.
+2. Activez le site (qui contient aussi la page de confidentialité) : dépôt GitHub › **Settings › Pages** › Source **« GitHub Actions »**. Voir `SITE-WEB.md`. La page sera en ligne à `https://athiri78.github.io/mahara-app/privacy.html` (puis `https://mahara.ma/privacy.html` une fois le domaine branché).
 3. Faites des captures d'écran de l'application installée (fil, offres, messagerie, régions).
 
 ## 1. Google Play (Android)

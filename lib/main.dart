@@ -37,6 +37,16 @@ class MaharaApp extends StatelessWidget {
         colorScheme: ColorScheme.fromSeed(seedColor: kTeal, primary: kTeal, secondary: kNavy),
         appBarTheme: const AppBarTheme(backgroundColor: kNavy, foregroundColor: Colors.white),
       ),
+      // Sur un grand écran (site web), l'application garde un format de téléphone centré.
+      builder: (context, child) => ColoredBox(
+        color: const Color(0xFFE8EEF2),
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 520),
+            child: child,
+          ),
+        ),
+      ),
       home: !state.loaded
           ? const Scaffold(body: Center(child: CircularProgressIndicator()))
           : state.me == null

@@ -1,5 +1,7 @@
 import 'dart:io';
 
+import 'package:flutter/foundation.dart' show kIsWeb;
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:video_player/video_player.dart';
@@ -24,6 +26,7 @@ class MediaView extends StatefulWidget {
 class _MediaViewState extends State<MediaView> {
   VideoPlayerController? _ctrl;
   bool _ready = false;
+  bool _failed = false;
 
   @override
   void initState() {
@@ -34,14 +37,19 @@ class _MediaViewState extends State<MediaView> {
   void _init() {
     if (widget.mediaType != 'video' || widget.mediaFile.isEmpty) return;
     final path = context.read<AppState>().mediaPath(widget.mediaFile);
-    if (path.isEmpty || !File(path).existsSync()) return;
-    final c = VideoPlayerController.file(File(path));
+    if (path.isEmpty) return;
+    if (!kIsWeb && !File(path).existsSync()) return;
+    final c = kIsWeb ? VideoPlayerController.networkUrl(Uri.parse(path)) : VideoPlayerController.file(File(path));
     _ctrl = c;
     c.initialize().then((_) {
       if (!mounted) return;
       c.setLooping(true);
+      if (kIsWeb) c.setVolume(0); // les navigateurs bloquent la lecture automatique avec le son
       if (widget.active) c.play();
       setState(() => _ready = true);
+    }).catchError((_) {
+      // Vidéo plus disponible (ex. page rechargée sur le web) : visuel du secteur.
+      if (mounted) setState(() => _failed = true);
     });
   }
 
@@ -83,10 +91,18 @@ class _MediaViewState extends State<MediaView> {
           ),
         );
       }
+      if (c == null || _failed) return SampleVisual(sector: widget.sector);
       return Container(color: Colors.black, child: const Center(child: CircularProgressIndicator()));
     }
     if (widget.mediaType == 'image') {
       final path = st.mediaPath(widget.mediaFile);
+      if (path.isNotEmpty && kIsWeb) {
+        return Image.network(path,
+            fit: widget.fit,
+            width: double.infinity,
+            height: double.infinity,
+            errorBuilder: (_, __, ___) => SampleVisual(sector: widget.sector));
+      }
       if (path.isNotEmpty && File(path).existsSync()) {
         return Image.file(File(path), fit: widget.fit, width: double.infinity, height: double.infinity);
       }
