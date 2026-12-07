@@ -63,7 +63,7 @@ class _MediaViewState extends State<MediaView> {
 
   @override
   Widget build(BuildContext context) {
-    final st = context.read<AppState>();
+    final st = Provider.of<AppState>(context, listen: false);
     if (widget.mediaType == 'video') {
       final c = _ctrl;
       if (c != null && _ready) {

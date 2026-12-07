@@ -96,7 +96,7 @@ class _PostPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final st = context.read<AppState>();
+    final st = Provider.of<AppState>(context, listen: false);
     final lang = Localizations.localeOf(context).languageCode;
     final caption = lang == 'ar' && post.captionAr.isNotEmpty ? post.captionAr : post.caption;
     final mine = post.authorId == st.me?.id;
