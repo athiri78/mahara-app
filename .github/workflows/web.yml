@@ -55,6 +55,12 @@ jobs:
           touch build/web/.nojekyll
           if [ -n "$DOMAIN" ]; then echo "$DOMAIN" > build/web/CNAME; fi
 
+      - name: Garder une copie du site (pour un autre hébergeur)
+        uses: actions/upload-artifact@v4
+        with:
+          name: Mahara-site-web
+          path: build/web
+
       - uses: actions/configure-pages@v5
 
       - uses: actions/upload-pages-artifact@v3
