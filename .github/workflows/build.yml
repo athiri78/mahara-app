@@ -1,0 +1,94 @@
+name: Compiler Mahara
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  android:
+    name: APK Android
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Générer les dossiers Android et iOS
+        run: flutter create --platforms=android,ios --org ma.mahara --project-name mahara .
+
+      - name: Compléter les plates-formes (nom, permissions)
+        run: python3 tool/patch_platforms.py
+
+      - name: Dépendances
+        run: flutter pub get
+
+      - name: Icône de l'application
+        run: dart run flutter_launcher_icons
+
+      - name: Analyse du code
+        run: flutter analyze --no-fatal-infos --no-fatal-warnings
+        continue-on-error: true
+
+      - name: Tests
+        run: flutter test
+
+      - name: Compiler l'APK
+        run: flutter build apk --release
+
+      - name: Renommer l'APK
+        run: cp build/app/outputs/flutter-apk/app-release.apk Mahara.apk
+
+      - name: Publier l'APK (onglet Actions)
+        uses: actions/upload-artifact@v4
+        with:
+          name: Mahara-apk
+          path: Mahara.apk
+
+      - name: Créer une release téléchargeable
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v0.1.${{ github.run_number }}
+          name: Mahara 0.1.${{ github.run_number }}
+          body: |
+            APK Android de Mahara (mode démonstration).
+            Téléchargez **Mahara.apk** sur votre téléphone Android et ouvrez-le pour l'installer
+            (autorisez l'installation depuis cette source si le téléphone le demande).
+          files: Mahara.apk
+
+  ios:
+    name: Vérification iOS
+    runs-on: macos-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Générer les dossiers Android et iOS
+        run: flutter create --platforms=android,ios --org ma.mahara --project-name mahara .
+
+      - name: Compléter les plates-formes
+        run: python3 tool/patch_platforms.py
+
+      - name: Dépendances
+        run: flutter pub get
+
+      - name: Compiler pour iOS (sans signature)
+        run: flutter build ios --release --no-codesign
